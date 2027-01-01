@@ -136,7 +136,7 @@ function colorQuotedSpeech() {
   const chat = document.querySelector('#chat');
   if (!chat) return;
 
-  const quotePattern = /[“＂][^”＂\\n]+[”＂]|「[^」\\n]+」|『[^』\\n]+』|‘[^’\\n]+’|『[^』\\n]+』|[「『][^」』\\n]+[」』]|“[^”\\n]+”|‘[^’\\n]+’/g;
+  const quotePattern = /“[^”\n]+”|＂[^＂\n]+＂|「[^」\n]+」|『[^』\n]+』|‘[^’\n]+’/g;
   const walker = document.createTreeWalker(chat, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
