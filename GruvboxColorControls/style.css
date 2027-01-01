@@ -1,0 +1,143 @@
+.gmcc-settings .gmcc-note { opacity: .82; font-size: .9em; margin: .4em 0 .8em; line-height: 1.5; }
+.gmcc-settings .gmcc-section { border-top: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.35)); padding: .65em 0 .35em; margin-top: .4em; }
+.gmcc-settings .gmcc-section h4 { margin: 0 0 .55em; font-size: 1em; }
+.gmcc-settings .gmcc-row { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: .55em 0; }
+.gmcc-settings .gmcc-row span { flex: 1; }
+.gmcc-settings input[type="color"] { width: 3.1em; min-width: 3.1em; height: 2.25em; padding: 2px; cursor: pointer; border-radius: 5px; }
+.gmcc-settings input[type="range"] { width: min(52%, 240px); }
+.gmcc-settings output { opacity: .8; min-width: 3em; display: inline-block; text-align: right; }
+.gmcc-settings .gmcc-color-control { border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.3)); border-radius: 8px; padding: .65em; margin: .65em 0; background: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 35%, transparent); }
+.gmcc-settings .gmcc-color-label { display: block; font-weight: 600; margin-bottom: .45em; }
+.gmcc-settings .gmcc-color-tools { display: flex; align-items: center; gap: .45em; }
+.gmcc-settings .gmcc-hex { width: 8.3em; max-width: 45%; font-family: var(--font-mono, monospace) !important; text-transform: uppercase; }
+.gmcc-settings .gmcc-copy { padding: .3em .55em; min-width: 3.7em; }
+.gmcc-settings .gmcc-rgb { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .55em; }
+.gmcc-settings .gmcc-rgb label { display: flex; align-items: center; gap: .3em; font-size: .88em; opacity: .9; }
+.gmcc-settings .gmcc-rgb input { width: 4.5em; min-width: 0; padding: .25em .35em; }
+.gmcc-settings .gmcc-swatches, .gmcc-settings .gmcc-palette { display: flex; flex-wrap: wrap; gap: .35em; margin-top: .55em; }
+.gmcc-settings .gmcc-swatch { width: 1.8em; height: 1.8em; min-width: 1.8em; border-radius: 5px; border: 1px solid rgba(255,255,255,.45); box-shadow: 0 0 0 1px rgba(0,0,0,.2); cursor: pointer; padding: 0; }
+.gmcc-settings .gmcc-swatch:hover, .gmcc-settings .gmcc-swatch:focus-visible { transform: scale(1.12); outline: 2px solid var(--SmartThemeQuoteColor, #d4be98); outline-offset: 1px; }
+.gmcc-settings .gmcc-invalid { border-color: #e05b5b !important; box-shadow: 0 0 0 1px #e05b5b !important; }
+.gmcc-settings .gmcc-preview { display: flex; align-items: center; gap: .5em; margin-top: .55em; font-size: .88em; }
+.gmcc-settings .gmcc-preview-chip { display: inline-block; width: 2em; height: 1.3em; border-radius: 4px; border: 1px solid rgba(255,255,255,.3); }
+.gmcc-settings .gmcc-actions { display: flex; justify-content: flex-end; margin: .8em 0 .2em; }
+
+.gmcc-settings .gmcc-bg-actions { display: flex; flex-wrap: wrap; gap: .45em; align-items: center; margin: .55em 0; }
+.gmcc-settings .gmcc-bg-pick { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
+.gmcc-settings #gmcc-bg-feature-toggle.gmcc-bg-enabled { border-color: #69a54b; box-shadow: inset 0 0 0 1px rgba(105,165,75,.35); }
+.gmcc-settings .gmcc-bg-auto-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8em; margin: .7em 0; }
+.gmcc-settings .gmcc-bg-auto-row label { display: inline-flex; align-items: center; gap: .45em; }
+.gmcc-settings #gmcc-bg-interval { width: 5.5em; min-width: 5.5em; }
+.gmcc-settings .gmcc-bg-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6em; margin-top: .7em; }
+.gmcc-settings .gmcc-bg-thumb { min-width: 0; border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.35)); border-radius: 8px; padding: .45em; display: grid; grid-template-columns: 1fr auto; gap: .35em; align-items: center; }
+.gmcc-settings .gmcc-bg-thumb img { grid-column: 1 / -1; width: 100%; height: 90px; object-fit: cover; border-radius: 5px; background: rgba(0,0,0,.15); }
+.gmcc-settings .gmcc-bg-select { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.gmcc-settings .gmcc-bg-select.gmcc-bg-current { outline: 1px solid #69a54b; }
+.gmcc-settings .gmcc-bg-remove { padding: .25em .45em; }
+.gmcc-settings button:disabled, .gmcc-settings input:disabled { opacity: .45; cursor: not-allowed; }
+
+
+/* Chat action button colors: controlled by Gruvbox Color Controls settings. */
+#chat .mes .mes_buttons .mes_button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel),
+#chat .mes .mes_buttons button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel),
+#chat .mes .mes_edit_buttons button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel),
+#send_but, #regenerate_button, #continue_button, #stop_but, #swipe_left, #swipe_right,
+#chat .mes .mes_buttons .menu_button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel) {
+  background-color: var(--gmcc-chat-button-bg, rgba(40,40,40,.88)) !important;
+  color: var(--gmcc-chat-button-text, #d4be98) !important;
+  border-color: var(--gmcc-chat-button-border, #665c54) !important;
+  box-shadow: none;
+}
+#chat .mes .mes_buttons .mes_button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel):hover,
+#chat .mes .mes_buttons button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel):hover,
+#chat .mes .mes_edit_buttons button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel):hover,
+#send_but:hover, #regenerate_button:hover, #continue_button:hover, #stop_but:hover, #swipe_left:hover, #swipe_right:hover,
+#chat .mes .mes_buttons .menu_button:not(.red_button):not(.redWarningBG):not(.mes_edit_cancel):hover {
+  background-color: var(--gmcc-chat-button-hover, #69a54b) !important;
+  color: var(--gmcc-chat-button-text, #d4be98) !important;
+  border-color: var(--gmcc-chat-button-hover, #69a54b) !important;
+}
+#gm-color-controls .gmcc-live-button-preview {
+  background: var(--gmcc-preview-bg, rgba(40,40,40,.88)) !important;
+  color: var(--gmcc-preview-text, #d4be98) !important;
+  border: 1px solid var(--gmcc-preview-border, #665c54) !important;
+  border-radius: 5px;
+  padding: .45em .8em;
+  cursor: default;
+}
+#gm-color-controls .gmcc-live-button-preview-hover {
+  background: var(--gmcc-preview-hover, #69a54b) !important;
+  border-color: var(--gmcc-preview-hover, #69a54b) !important;
+}
+
+
+/* Composer auto-hide: preserve the native composer while showing a compact two-icon bar. */
+.gmcc-settings .gmcc-composer-toggle { display: flex; align-items: center; gap: .55em; margin: .65em 0; cursor: pointer; }
+.gmcc-settings .gmcc-composer-toggle input { margin: 0; }
+#send_form.gmcc-composer-collapsed > :not(#gmcc-composer-collapsed-bar) { display: none !important; }
+#send_form > #gmcc-composer-collapsed-bar[hidden] { display: none !important; }
+#send_form.gmcc-composer-collapsed > #gmcc-composer-collapsed-bar { display: flex !important; align-items: center; justify-content: flex-end; gap: .45em; width: 100%; min-height: 2.5em; box-sizing: border-box; margin: 0; padding: .25em .4em; }
+#gmcc-composer-collapsed-bar .gmcc-composer-icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 2.35em; width: 2.35em; height: 2.25em; padding: 0; border-radius: 6px; background: var(--gmcc-chat-button-bg, rgba(40,40,40,.88)); color: var(--gmcc-chat-button-text, #d4be98); border: 1px solid var(--gmcc-chat-button-border, #665c54); }
+#gmcc-composer-collapsed-bar .gmcc-composer-icon-button:hover { background: var(--gmcc-chat-button-hover, #69a54b); border-color: var(--gmcc-chat-button-hover, #69a54b); color: var(--gmcc-chat-button-text, #d4be98); }
+
+
+/* v1.5 categorized palette and StatusBlock theme controls */
+.gmcc-settings .gmcc-palette-tools { display:flex; align-items:center; gap:.6em; margin:.45em 0; }
+.gmcc-settings .gmcc-palette-tools label { font-size:.9em; opacity:.85; }
+.gmcc-settings #gmcc-palette-category { min-width:9em; max-width:100%; }
+.gmcc-settings .gmcc-status-preview { overflow:hidden; border:1px solid var(--gmcc-status-border,#665c54); border-radius:8px; margin:.75em 0 .4em; color:var(--gmcc-status-text,#d4be98); background:var(--gmcc-status-content-bg,rgba(40,40,40,.82)); }
+.gmcc-settings .gmcc-status-preview-title { padding:.55em .75em; color:var(--gmcc-status-title-text,#f2e5bc); background:var(--gmcc-status-title-bg,rgba(60,56,54,.96)); font-weight:700; }
+.gmcc-settings .gmcc-status-preview-body { padding:.7em .75em; }
+
+/* StatusBlock is a custom text wrapper emitted by the user's status-bar template. */
+#chat .mes .mes_text statusblock,
+#chat .mes .mes_text .status-block,
+#chat .mes .mes_text [data-status-block] {
+  display:block;
+  box-sizing:border-box;
+  margin:.65em 0;
+  padding:.65em .8em;
+  color:var(--gmcc-status-text,#d4be98) !important;
+  background:var(--gmcc-status-content-bg,rgba(40,40,40,.82)) !important;
+  border:1px solid var(--gmcc-status-border,#665c54) !important;
+  border-radius:8px;
+}
+#chat .mes .mes_text statusblock > :first-child,
+#chat .mes .mes_text .status-block > :first-child,
+#chat .mes .mes_text [data-status-block] > :first-child,
+#chat .mes .mes_text statusblock h1,
+#chat .mes .mes_text statusblock h2,
+#chat .mes .mes_text statusblock h3,
+#chat .mes .mes_text statusblock h4,
+#chat .mes .mes_text statusblock h5,
+#chat .mes .mes_text statusblock h6,
+#chat .mes .mes_text .status-block h1,
+#chat .mes .mes_text .status-block h2,
+#chat .mes .mes_text .status-block h3,
+#chat .mes .mes_text .status-block h4,
+#chat .mes .mes_text .status-block h5,
+#chat .mes .mes_text .status-block h6,
+#chat .mes .mes_text [data-status-block] h1,
+#chat .mes .mes_text [data-status-block] h2,
+#chat .mes .mes_text [data-status-block] h3,
+#chat .mes .mes_text [data-status-block] h4,
+#chat .mes .mes_text [data-status-block] h5,
+#chat .mes .mes_text [data-status-block] h6 {
+  color:var(--gmcc-status-title-text,#f2e5bc) !important;
+  background:var(--gmcc-status-title-bg,rgba(60,56,54,.96)) !important;
+  margin:.0em -.8em .55em;
+  padding:.55em .8em;
+  border-radius:7px 7px 0 0;
+}
+#chat .mes .mes_text statusblock,
+#chat .mes .mes_text .status-block,
+#chat .mes .mes_text [data-status-block] { color:var(--gmcc-status-text,#d4be98) !important; }
+
+
+/* Quoted dialogue color: cover native <q> tags and spans created by colorQuotedSpeech(). */
+#chat .mes .mes_text q,
+#chat .mes .mes_text q *,
+#chat .mes .mes_text .gmcc-spoken-dialogue,
+#chat .mes .mes_text .gmcc-spoken-dialogue * {
+  color: var(--gm-speech-text, #f2e5bc) !important;
+}

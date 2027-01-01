@@ -1,0 +1,11 @@
+{
+  "display_name": "Gruvbox 主题调色、状态栏、背景、按钮与输入框管理",
+  "loading_order": 10,
+  "js": "index.js",
+  "css": "style.css",
+  "author": "ChatGPT",
+  "version": "1.6.1",
+  "homePage": "https://github.com/winxwang/SillyTavern-Gruvbox-ColorControls",
+  "auto_update": true,
+  "minimum_client_version": "1.12.0"
+}
