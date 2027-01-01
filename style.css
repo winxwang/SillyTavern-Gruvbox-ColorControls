@@ -134,10 +134,14 @@
 #chat .mes .mes_text [data-status-block] { color:var(--gmcc-status-text,#d4be98) !important; }
 
 
-/* Quoted dialogue color: cover native <q> tags and spans created by colorQuotedSpeech(). */
-html body #chat .mes .mes_text q,
-html body #chat .mes .mes_text q *,
-html body #chat .mes .mes_text .gmcc-spoken-dialogue,
-html body #chat .mes .mes_text .gmcc-spoken-dialogue * {
+/* Quoted dialogue color: cover native <q> tags and spans in both .mes_text and JS-Slash-Runner streaming containers. */
+html body #chat .mes .mes_block q,
+html body #chat .mes .mes_block q *,
+html body #chat .mes .mes_block .gmcc-spoken-dialogue,
+html body #chat .mes .mes_block .gmcc-spoken-dialogue *,
+html body #chat .mes q,
+html body #chat .mes q *,
+html body #chat .mes .gmcc-spoken-dialogue,
+html body #chat .mes .gmcc-spoken-dialogue * {
   color: var(--gm-speech-text, #f2e5bc) !important;
 }
