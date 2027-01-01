@@ -76,6 +76,19 @@ function Invoke-Sync {
 
     Ensure-GitSetup
 
+    $gitDir = Join-Path $ProjectDir ".git"
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    if (Test-Path (Join-Path $gitDir "MERGE_HEAD")) {
+        Write-Log "Cleaning up unfinished merge from previous run..." "Yellow"
+        git merge --abort 2>$null
+    }
+    if ((Test-Path (Join-Path $gitDir "rebase-merge")) -or (Test-Path (Join-Path $gitDir "rebase-apply"))) {
+        Write-Log "Cleaning up unfinished rebase from previous run..." "Yellow"
+        git rebase --abort 2>$null
+    }
+    $ErrorActionPreference = $prevPref
+
     $status = git status --porcelain
     if (-not [string]::IsNullOrWhiteSpace(($status -join ""))) {
         git add -A
@@ -112,11 +125,16 @@ function Invoke-Sync {
         if ($LASTEXITCODE -ne 0) {
             Write-Log "Rebase conflict or unrelated history detected; retrying merge preferring local files..." "Yellow"
             git rebase --abort 2>$null
-            git pull --allow-unrelated-histories --no-edit -X ours origin $Branch
+            git merge --allow-unrelated-histories --no-edit -X ours "origin/$Branch"
             if ($LASTEXITCODE -ne 0) {
-                $ErrorActionPreference = $prevPref
-                Write-Log "Automatic merge failed. Run 'git status' to resolve conflicts manually." "Red"
-                return
+                Write-Log "Add/add conflict detected; applying ours merge strategy to keep all local files..." "Yellow"
+                git merge --abort 2>$null
+                git merge --allow-unrelated-histories --no-edit -s ours "origin/$Branch"
+                if ($LASTEXITCODE -ne 0) {
+                    $ErrorActionPreference = $prevPref
+                    Write-Log "Automatic merge failed. Run 'git status' to resolve conflicts manually." "Red"
+                    return
+                }
             }
         }
     }
