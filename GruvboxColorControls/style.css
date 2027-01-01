@@ -132,3 +132,9 @@
 #chat .mes .mes_text statusblock,
 #chat .mes .mes_text .status-block,
 #chat .mes .mes_text [data-status-block] { color:var(--gmcc-status-text,#d4be98) !important; }
+
+
+/* Quoted dialogue color: required for the spans created by colorQuotedSpeech(). */
+#chat .mes .mes_text .gmcc-spoken-dialogue {
+  color: var(--gm-speech-text, #f2e5bc) !important;
+}
