@@ -129,27 +129,33 @@ function syncControls($root, settings) {
   $root.find('#gmcc-global-palette [data-palette-category]').show();
   renderPalette($root, null, '#gmcc-global-palette');
 }
-// 给常见引号中的人物对白添加独立颜色，不改写原始消息文本。
+// Apply the configured speech color to quoted dialogue in rendered chat messages.
+// The observer is attached above #chat so it survives TauriTavern/SillyTavern replacing
+// the chat surface during message rendering, chat switching, or streaming updates.
 function colorQuotedSpeech() {
   const chat = document.querySelector('#chat');
   if (!chat) return;
-  const quotePattern = /“[^”\n]+”|「[^」\n]+」|『[^』\n]+』|‘[^’\n]+’/g;
+
+  const quotePattern = /“[^”\n]+”|＂[^＂\n]+＂|「[^」\n]+」|『[^』\n]+』|‘[^’\n]+’/g;
   const walker = document.createTreeWalker(chat, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
       const parent = node.parentElement;
-      if (!parent || parent.closest('.gmcc-spoken-dialogue, script, style, textarea, pre, code, button, a')) return NodeFilter.FILTER_REJECT;
+      if (!parent || parent.closest('.gmcc-spoken-dialogue, script, style, textarea, pre, code, button, a, [contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
       if (!parent.closest('#chat .mes_text')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }
   });
+
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
+
   for (const node of nodes) {
     const value = node.nodeValue;
     quotePattern.lastIndex = 0;
     if (!quotePattern.test(value)) continue;
     quotePattern.lastIndex = 0;
+
     const fragment = document.createDocumentFragment();
     let last = 0;
     for (const match of value.matchAll(quotePattern)) {
@@ -164,13 +170,38 @@ function colorQuotedSpeech() {
     node.replaceWith(fragment);
   }
 }
+
 function observeChatForDialogue() {
-  const chat = document.querySelector('#chat');
-  if (!chat || chat.dataset.gmccDialogueObserver === '1') return;
-  chat.dataset.gmccDialogueObserver = '1';
   colorQuotedSpeech();
-  const observer = new MutationObserver(() => colorQuotedSpeech());
-  observer.observe(chat, { childList: true, subtree: true });
+
+  // Install one document-level observer. Observing #chat itself is fragile because
+  // TauriTavern may replace that element after the first render.
+  if (window.__gmccDialogueObserver) return;
+
+  const root = document.documentElement || document.body;
+  if (!root) return;
+
+  window.__gmccDialogueObserver = new MutationObserver((records) => {
+    const chat = document.querySelector('#chat');
+    if (!chat) return;
+
+    const relevant = records.some((record) => {
+      if (record.type === 'characterData') return chat.contains(record.target);
+      if (record.target === chat || chat.contains(record.target)) return true;
+      return Array.from(record.addedNodes || []).some((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return false;
+        return node.id === 'chat' || node.querySelector?.('#chat') || chat.contains(node);
+      });
+    });
+
+    if (relevant) colorQuotedSpeech();
+  });
+
+  window.__gmccDialogueObserver.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
 }
 const BACKGROUND_STYLE_PROPS = ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundAttachment'];
 let backgroundOriginalStyles = new WeakMap();
@@ -554,6 +585,6 @@ async function init() {
     ctx.saveSettingsDebounced();
   });
   observeChatForDialogue();
-  console.log('[GruvboxColorControls] v1.5 status bar styling and categorized color palette ready');
+  console.log('[GruvboxColorControls] v1.6.0 dialogue color compatibility ready');
 }
 if (window.jQuery) jQuery(init);
