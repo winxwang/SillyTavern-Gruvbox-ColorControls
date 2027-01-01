@@ -135,9 +135,9 @@
 
 
 /* Quoted dialogue color: cover native <q> tags and spans created by colorQuotedSpeech(). */
-#chat .mes .mes_text q,
-#chat .mes .mes_text q *,
-#chat .mes .mes_text .gmcc-spoken-dialogue,
-#chat .mes .mes_text .gmcc-spoken-dialogue * {
+html body #chat .mes .mes_text q,
+html body #chat .mes .mes_text q *,
+html body #chat .mes .mes_text .gmcc-spoken-dialogue,
+html body #chat .mes .mes_text .gmcc-spoken-dialogue * {
   color: var(--gm-speech-text, #f2e5bc) !important;
 }

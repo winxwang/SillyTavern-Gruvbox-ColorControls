@@ -56,6 +56,7 @@ function applySettings(settings = getSettings()) {
   root.style.setProperty('--gm-user-text', settings.userText);
   root.style.setProperty('--gm-bot-text', settings.botText);
   root.style.setProperty('--gm-speech-text', settings.speechText);
+  syncSpeechColorToAllIframes(settings.speechText);
   root.style.setProperty('--gm-user-bg', rgba(settings.userColor, settings.userAlpha));
   root.style.setProperty('--gm-bot-bg', rgba(settings.botColor, settings.botAlpha));
   root.style.setProperty('--gm-page-bg', rgba(settings.pageColor, settings.pageAlpha));
@@ -130,20 +131,28 @@ function syncControls($root, settings) {
   renderPalette($root, null, '#gmcc-global-palette');
 }
 // Apply the configured speech color to quoted dialogue in rendered chat messages.
-// Native <q> elements are styled directly in CSS; this pass handles raw quoted text
-// (including Chinese quotes and straight double quotes) that SillyTavern/TauriTavern
-// leaves outside <q> tags.
-function colorQuotedSpeech() {
-  const chat = document.querySelector('#chat');
-  if (!chat) return;
+// Covers native <q> tags, raw quoted text (Chinese/English quotes), inline overrides
+// from third-party scripts (such as JS-Slash-Runner), and same-origin message iframes.
+const SPEECH_COLOR_VALUE = 'var(--gm-speech-text, #f2e5bc)';
+const DIALOGUE_SKIP_SELECTOR = 'q, .gmcc-spoken-dialogue, script, style, textarea, pre, code, button, a, input, select, option, svg, [contenteditable="true"]';
+const SPEECH_QUOTE_PATTERN = /“[^”\n]+”|＂[^＂\n]+＂|"[^"\n]+"|「[^」\n]+」|『[^』\n]+』|‘[^’\n]+’/g;
+const observedSpeechIframes = new WeakSet();
 
-  const quotePattern = /“[^”\n]+”|＂[^＂\n]+＂|"[^"\n]+"|「[^」\n]+」|『[^』\n]+』|‘[^’\n]+’/g;
-  const walker = document.createTreeWalker(chat, NodeFilter.SHOW_TEXT, {
+function enforceSpeechColorOnElement(el) {
+  if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
+  if (el.style.getPropertyValue('color') !== SPEECH_COLOR_VALUE || el.style.getPropertyPriority('color') !== 'important') {
+    el.style.setProperty('color', SPEECH_COLOR_VALUE, 'important');
+  }
+}
+
+function colorQuotedSpeechInContainer(container, doc = document) {
+  if (!container) return;
+
+  const walker = doc.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
       const parent = node.parentElement;
-      if (!parent || parent.closest('q, .gmcc-spoken-dialogue, script, style, textarea, pre, code, button, a, [contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
-      if (!parent.closest('#chat .mes_text')) return NodeFilter.FILTER_REJECT;
+      if (!parent || parent.closest(DIALOGUE_SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }
   });
@@ -153,27 +162,94 @@ function colorQuotedSpeech() {
 
   for (const node of nodes) {
     const value = node.nodeValue;
-    quotePattern.lastIndex = 0;
-    if (!quotePattern.test(value)) continue;
-    quotePattern.lastIndex = 0;
+    SPEECH_QUOTE_PATTERN.lastIndex = 0;
+    if (!SPEECH_QUOTE_PATTERN.test(value)) continue;
+    SPEECH_QUOTE_PATTERN.lastIndex = 0;
 
-    const fragment = document.createDocumentFragment();
+    const fragment = doc.createDocumentFragment();
     let last = 0;
-    for (const match of value.matchAll(quotePattern)) {
-      if (match.index > last) fragment.append(document.createTextNode(value.slice(last, match.index)));
-      const span = document.createElement('span');
+    for (const match of value.matchAll(SPEECH_QUOTE_PATTERN)) {
+      if (match.index > last) fragment.append(doc.createTextNode(value.slice(last, match.index)));
+      const span = doc.createElement('span');
       span.className = 'gmcc-spoken-dialogue';
       span.textContent = match[0];
+      enforceSpeechColorOnElement(span);
       fragment.append(span);
       last = match.index + match[0].length;
     }
-    if (last < value.length) fragment.append(document.createTextNode(value.slice(last)));
+    if (last < value.length) fragment.append(doc.createTextNode(value.slice(last)));
     node.replaceWith(fragment);
+  }
+
+  container.querySelectorAll('q, q *, .gmcc-spoken-dialogue, .gmcc-spoken-dialogue *').forEach(enforceSpeechColorOnElement);
+}
+
+function syncSpeechColorToIframe(iframe, speechColor) {
+  if (!iframe) return;
+  try {
+    const doc = iframe.contentDocument;
+    if (!doc || !doc.documentElement) return;
+    const color = speechColor || getSettings().speechText;
+    doc.documentElement.style.setProperty('--gm-speech-text', color);
+
+    let styleEl = doc.getElementById('gmcc-iframe-speech-style');
+    if (!styleEl) {
+      styleEl = doc.createElement('style');
+      styleEl.id = 'gmcc-iframe-speech-style';
+      styleEl.textContent = 'q, q *, .gmcc-spoken-dialogue, .gmcc-spoken-dialogue * { color: var(--gm-speech-text, #f2e5bc) !important; }';
+      (doc.head || doc.documentElement).appendChild(styleEl);
+    }
+
+    if (doc.body) {
+      colorQuotedSpeechInContainer(doc.body, doc);
+      if (!doc.__gmccIframeObserver) {
+        const obs = new MutationObserver(() => {
+          colorQuotedSpeechInContainer(doc.body, doc);
+          obs.takeRecords();
+        });
+        obs.observe(doc.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['style', 'class'],
+        });
+        doc.__gmccIframeObserver = obs;
+      }
+    }
+  } catch (err) {
+    // Ignore cross-origin or sandboxed iframes without same-origin access.
+  }
+}
+
+function syncSpeechColorToAllIframes(speechColor) {
+  const chat = document.querySelector('#chat');
+  if (!chat) return;
+  chat.querySelectorAll('.mes_text iframe').forEach((iframe) => {
+    if (!observedSpeechIframes.has(iframe)) {
+      observedSpeechIframes.add(iframe);
+      iframe.addEventListener('load', () => syncSpeechColorToIframe(iframe, getSettings().speechText));
+    }
+    syncSpeechColorToIframe(iframe, speechColor);
+  });
+}
+
+function colorQuotedSpeech() {
+  const chat = document.querySelector('#chat');
+  if (!chat) return;
+  const speechColor = getSettings().speechText;
+  chat.querySelectorAll('.mes_text').forEach((mesText) => {
+    colorQuotedSpeechInContainer(mesText, document);
+  });
+  syncSpeechColorToAllIframes(speechColor);
+  if (window.__gmccDialogueObserver) {
+    window.__gmccDialogueObserver.takeRecords();
   }
 }
 
 let dialogueScanRaf = null;
 let dialogueScanTimer = null;
+let dialogueLateTimer = null;
 function scheduleColorQuotedSpeech(withTrailingPass = false) {
   if (dialogueScanRaf === null) {
     dialogueScanRaf = window.requestAnimationFrame(() => {
@@ -187,6 +263,11 @@ function scheduleColorQuotedSpeech(withTrailingPass = false) {
       dialogueScanTimer = null;
       colorQuotedSpeech();
     }, 150);
+    if (dialogueLateTimer !== null) window.clearTimeout(dialogueLateTimer);
+    dialogueLateTimer = window.setTimeout(() => {
+      dialogueLateTimer = null;
+      colorQuotedSpeech();
+    }, 700);
   }
 }
 
@@ -194,7 +275,7 @@ function observeChatForDialogue(ctx = null) {
   scheduleColorQuotedSpeech(true);
 
   // Hook SillyTavern/TauriTavern chat and message render lifecycle events so dialogue
-  // styling survives chat switches, re-formatting, and DOM virtualization.
+  // styling survives chat switches, JS-Slash-Runner re-renders, and DOM virtualization.
   const hostEventSource = ctx?.eventSource || window.eventSource || (typeof eventSource !== 'undefined' ? eventSource : null);
   const hostEventTypes = ctx?.eventTypes || window.event_types || (typeof event_types !== 'undefined' ? event_types : null);
   if (!window.__gmccDialogueEventsHooked && hostEventSource && hostEventTypes) {
@@ -214,7 +295,7 @@ function observeChatForDialogue(ctx = null) {
   }
 
   // Install one document-level observer. Observing #chat itself is fragile because
-  // TauriTavern may replace that element or virtualize message nodes after first render.
+  // TauriTavern or JS-Slash-Runner may replace nodes or alter inline styles after render.
   if (window.__gmccDialogueObserver) return;
 
   const root = document.documentElement || document.body;
@@ -225,6 +306,9 @@ function observeChatForDialogue(ctx = null) {
     if (!chat) return;
 
     const relevant = records.some((record) => {
+      if (record.type === 'attributes') {
+        return chat.contains(record.target) && !!record.target.closest?.('.mes_text');
+      }
       if (record.type === 'characterData') return chat.contains(record.target);
       if (record.target === chat || chat.contains(record.target)) return true;
       return Array.from(record.addedNodes || []).some((node) => {
@@ -240,6 +324,8 @@ function observeChatForDialogue(ctx = null) {
     childList: true,
     subtree: true,
     characterData: true,
+    attributes: true,
+    attributeFilter: ['style', 'class'],
   });
 }
 const BACKGROUND_STYLE_PROPS = ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundAttachment'];
@@ -632,6 +718,6 @@ async function init() {
     ctx.saveSettingsDebounced();
   });
   observeChatForDialogue(ctx);
-  console.log('[GruvboxColorControls] v1.6.1 dialogue color compatibility ready');
+  console.log('[GruvboxColorControls] v1.6.2 JS-Slash-Runner & dialogue color compatibility ready');
 }
 if (window.jQuery) jQuery(init);
